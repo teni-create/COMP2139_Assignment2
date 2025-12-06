@@ -1,0 +1,95 @@
+@model Event
+
+@{
+    ViewData["Title"] = "Edit Event";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <h2 class="display-6">Update Event Details</h2>
+                <p class="text-muted">Make changes to your event</p>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5">
+                    <form asp-action="Edit" method="post">
+                        <input asp-for="Id" type="hidden" />
+
+                        <div class="mb-4">
+                            <label asp-for="Title" class="form-label fw-semibold">Event Name</label>
+                            <input asp-for="Title" class="form-control form-control-lg" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="CategoryId" class="form-label fw-semibold">Category</label>
+                            <select asp-for="CategoryId" class="form-select form-select-lg">
+                                <option value="">Choose one...</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    @foreach (var category in ViewBag.Categories)
+                                    {
+                                        <option value="@category.Id">@category.Name</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="DateTime" class="form-label fw-semibold">Date & Time</label>
+                            <input asp-for="DateTime" type="datetime-local" class="form-control form-control-lg" />
+                            <span asp-validation-for="DateTime" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="TicketPrice" class="form-label fw-semibold">Price per Ticket</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="TicketPrice" type="number" step="0.01" class="form-control" />
+                                </div>
+                                <span asp-validation-for="TicketPrice" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="AvailableTickets" class="form-label fw-semibold">Available Tickets</label>
+                                <input asp-for="AvailableTickets" type="number" class="form-control form-control-lg" />
+                                <span asp-validation-for="AvailableTickets" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                💾 Save Changes
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Delete Section -->
+                    <div class="mt-4">
+                        <div class="alert alert-danger">
+                            <strong>⚠️ Danger Zone</strong>
+                            <p class="mb-2 small">Once you delete this event, there's no going back.</p>
+                            <a href="/events/delete/@Model.Id" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Delete Event
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

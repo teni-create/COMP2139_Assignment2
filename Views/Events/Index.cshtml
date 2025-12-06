@@ -1,0 +1,232 @@
+@model IEnumerable<Event>
+@{
+    ViewData["Title"] = "Browse Events";
+}
+
+<div class="container my-4">
+    
+    <!-- Success/Error Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 mb-1">Discover Events</h1>
+            <p class="text-muted mb-0">Find your next amazing experience</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/events/create" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add Event
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Section -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body p-4">
+            <form method="get" asp-action="Search" class="row g-3">
+                
+                <!-- Search Box -->
+                <div class="col-md-4">
+                    <label for="title" class="form-label">Search events</label>
+                    <input type="text" id="title" name="title" class="form-control" 
+                           placeholder="🔍 Search by name..." 
+                           value="@ViewBag.SearchTitle" />
+                </div>
+
+                <!-- Category Filter -->
+                <div class="col-md-3">
+                    <label for="categoryId" class="form-label">Category</label>
+                    <select id="categoryId" name="categoryId" class="form-select">
+                        <option value="">All Types</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            @foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.Id" 
+                                        selected="@(ViewBag.SelectedCategoryId == category.Id)">
+                                    @category.Name
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Sort Dropdown -->
+                <!-- Sort Dropdown -->
+                <div class="col-md-3">
+                    <label for="sortBy" class="form-label">Sort by</label>
+                    <select id="sortBy" name="sortBy" class="form-select">
+                        <option value="date" selected="@(ViewBag.SelectedSortBy == "date" || ViewBag.SelectedSortBy == null)">
+                            Date (Upcoming)
+                        </option>
+                        <option value="title" selected="@(ViewBag.SelectedSortBy == "title")">
+                            Name (A-Z)
+                        </option>
+                        <option value="price" selected="@(ViewBag.SelectedSortBy == "price")">
+                            Price (Low-High)
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Search Button -->
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Events Grid -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var evt in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm event-card">
+                        <div class="card-body d-flex flex-column">
+                            
+                            <!-- Category Badge -->
+                            <span class="badge bg-primary mb-3 align-self-start">
+                                @(evt.Category?.Name ?? "Uncategorized")
+                            </span>
+
+                            <!-- Event Title -->
+                            <h5 class="card-title mb-3">@evt.Title</h5>
+
+                            <!-- Date -->
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-calendar3"></i> 
+                                @evt.DateTime.ToLocalTime().ToString("MMM dd, yyyy")
+                            </p>
+
+                            <!-- Time -->
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-clock"></i> 
+                                @evt.DateTime.ToLocalTime().ToString("h:mm tt")
+                            </p>
+
+                            <!-- Price -->
+                            <p class="h4 text-success mb-3">
+                                $@evt.TicketPrice.ToString("0.00")
+                            </p>
+
+                            <!-- Availability Alert -->
+                            @if (evt.AvailableTickets > 0)
+                            {
+                                @if (evt.AvailableTickets < 5)
+                                {
+                                    <div class="alert alert-warning py-2 px-3 mb-3 small">
+                                        ⚠️ Only @evt.AvailableTickets left!
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted small mb-3">
+                                        @evt.AvailableTickets tickets available
+                                    </p>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-danger py-2 px-3 mb-3 small">
+                                    Sold Out
+                                </div>
+                            }
+
+                            <!-- Buttons (Push to bottom) -->
+                            <div class="mt-auto">
+                                
+                                @if (evt.AvailableTickets > 0)
+                                {
+                                    <!-- Quick Buy Button -->
+                                    <a href="/purchases/quickbuy?eventId=@evt.Id" class="btn btn-primary w-100 mb-2">
+                                        <i class="bi bi-lightning-fill"></i> Quick Buy
+                                    </a>
+                                   
+                                    <!-- Add to Cart Form -->
+                                    <form asp-controller="Cart" asp-action="AddToCartAjax" method="post" class="mb-2 ajax-add-to-cart-form">
+                                        <input type="hidden" name="eventId" value="@evt.Id" />
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" name="quantity" value="1" min="1" 
+                                                   max="@evt.AvailableTickets" 
+                                                   class="form-control" style="max-width: 60px;" />
+                                            <button type="submit" class="btn btn-outline-success flex-grow-1">
+                                                <i class="bi bi-cart-plus"></i> Add to Cart
+                                            </button>
+                                        </div>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary w-100 mb-2" disabled>
+                                        Sold Out
+                                    </button>
+                                }
+                                
+                                <!-- Admin Buttons -->
+                                <div class="d-flex gap-2">
+                                    <a href="/events/edit/@evt.Id" 
+                                       class="btn btn-outline-primary btn-sm flex-fill">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <a href="/events/delete/@evt.Id" 
+                                       class="btn btn-outline-danger btn-sm flex-fill">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-x text-muted" style="font-size: 5rem;"></i>
+            <h3 class="mt-4 mb-2">No events found</h3>
+            <p class="text-muted mb-4">Be the first to create an amazing event!</p>
+            <a href="/events/create" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> Create Your First Event
+            </a>
+        </div>
+    }
+
+</div>
+
+<style>
+    .event-card {
+        transition: all 0.3s ease;
+        border-radius: 10px;
+        border: none;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.15) !important;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.35rem 0.75rem;
+    }
+</style>

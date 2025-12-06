@@ -1,0 +1,224 @@
+@model Assignment1.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "My Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <h1 class="mb-4">My Dashboard</h1>
+
+    <div class="row g-4">
+        <!-- Profile -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-3">Profile</h5>
+
+                    <img src="@(Model.Profile?.ProfileImagePath ?? "/images/default-avatar.png")"
+                         class="rounded-circle mb-3"
+                         style="width: 100px; height: 100px; object-fit: cover;" />
+
+                    <h5>@(Model.Profile?.FullName ?? "No name set")</h5>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-telephone"></i>
+                        @(String.IsNullOrEmpty(Model.Profile?.Phone) ? "No phone number" : Model.Profile.Phone)
+                    </p>
+
+                    <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data" class="text-start mt-3">
+                        <div class="mb-2">
+                            <label class="form-label">Full Name</label>
+                            <input asp-for="Profile.FullName" class="form-control" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Phone</label>
+                            <input asp-for="Profile.Phone" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Profile Picture</label>
+                            <input type="file" name="profileImage" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming & Past Tickets -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Upcoming Tickets</h5>
+
+                    @if (Model.UpcomingPurchases != null && Model.UpcomingPurchases.Any())
+                    {
+                        <table class="table table-sm align-middle">
+                            <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>QR Code</th>
+                                <th>Download</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var p in Model.UpcomingPurchases)
+                            {
+                                <tr>
+                                    <td>@p.Event?.Title</td>
+                                    <td>@p.Event?.DateTime.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                    <td>@p.Quantity</td>
+                                    <td>$@p.TotalCost.ToString("0.00")</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#qrModal-@p.Id">
+                                            <i class="bi bi-qr-code"></i> QR
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Purchases" asp-action="DownloadTicket" asp-route-id="@p.Id" 
+                                           class="btn btn-sm btn-success">
+                                            <i class="bi bi-download"></i> PDF
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No upcoming tickets.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Past Tickets & Ratings</h5>
+
+                    @if (Model.PastPurchases != null && Model.PastPurchases.Any())
+                    {
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Date</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var p in Model.PastPurchases)
+                            {
+                                <tr>
+                                    <td>@p.Event?.Title</td>
+                                    <td>@p.Event?.DateTime.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                    <td>@p.Quantity</td>
+                                    <td>$@p.TotalCost.ToString("0.00")</td>
+                                    <td>
+                                        <form asp-action="RatePurchase" method="post" class="d-inline">
+                                            <input type="hidden" name="purchaseId" value="@p.Id" />
+                                            <select name="rating" class="form-select form-select-sm d-inline w-auto"
+                                                    onchange="this.form.submit()">
+                                                <option value="">Rate</option>
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <option value="@i" selected="@(p.Rating == i ? "selected" : null)">@i ★</option>
+                                                }
+                                            </select>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No past tickets yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Organizer Area -->
+@if (User.IsInRole("Organizer") || User.IsInRole("Admin"))
+{
+    if (Model.MyEvents != null && Model.MyEvents.Any())
+    {
+        <div class="mt-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">Organizer Overview</h3>
+                <a class="btn btn-outline-primary btn-sm"
+                   asp-controller="Analytics"
+                   asp-action="MyAnalytics">
+                    View Analytics
+                </a>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th>Tickets Sold</th>
+                                <th>Total Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.MyEvents)
+                            {
+                                <tr>
+                                    <td>@e.Name</td>
+                                    <td>@e.Date.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                    <td>@e.TicketsSold</td>
+                                    <td>$@e.TotalRevenue.ToString("0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-dark">
+                                <td colspan="2"><strong>Total</strong></td>
+                                <td><strong>@Model.MyEvents.Sum(e => e.TicketsSold)</strong></td>
+                                <td><strong>$@Model.MyEvents.Sum(e => e.TotalRevenue).ToString("0.00")</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+    <!-- QR Code Modals -->
+    @if (Model.UpcomingPurchases != null)
+    {
+        @foreach (var p in Model.UpcomingPurchases)
+        {
+            <div class="modal fade" id="qrModal-@p.Id" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Ticket QR Code</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img src="data:image/png;base64,@Assignment1.Services.QRCodeService.GenerateQRCodeBase64(p.TicketCode ?? p.Id.ToString())" 
+                                 alt="QR Code" class="img-fluid mb-3" style="max-width: 200px;" />
+                            <p><strong>Ticket Code:</strong> @p.TicketCode</p>
+                            <p><strong>Event:</strong> @p.Event?.Title</p>
+                            <p><strong>Date:</strong> @p.Event?.DateTime.ToString("MMM dd, yyyy")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

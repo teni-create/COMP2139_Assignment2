@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Quick Buy";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var evt = ViewBag.Event as Event;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <h2 class="mb-4">
+                <i class="bi bi-lightning-fill text-warning"></i> Quick Buy
+            </h2>
+
+            <!-- Event Preview -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h4>@evt.Title</h4>
+                    <p class="mb-1">
+                        <span class="badge bg-primary">@evt.Category?.Name</span>
+                    </p>
+                    <p class="text-muted mb-1">
+                        <i class="bi bi-calendar3"></i> @evt.DateTime.ToLocalTime().ToString("MMM dd, yyyy - h:mm tt")
+                    </p>
+                    <p class="h4 text-success">$@evt.TicketPrice.ToString("0.00") per ticket</p>
+                    <p class="text-muted small">@evt.AvailableTickets tickets available</p>
+                </div>
+            </div>
+
+            <!-- Purchase Form -->
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Complete Your Purchase</h5>
+                    
+                    <form asp-action="QuickBuy" method="post">
+                        <input type="hidden" name="eventId" value="@evt.Id" />
+
+                        <div class="mb-3">
+                            <label for="guestName" class="form-label">Your Name</label>
+                            <input type="text" id="guestName" name="guestName" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="John Doe" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="guestEmail" class="form-label">Email Address</label>
+                            <input type="email" id="guestEmail" name="guestEmail" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="john@example.com" required />
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="quantity" class="form-label">Number of Tickets</label>
+                            <select id="quantity" name="quantity" class="form-select form-select-lg" 
+                                    onchange="updateTotal(@evt.TicketPrice)">
+                                @for (int i = 1; i <= Math.Min(evt.AvailableTickets, 10); i++)
+                                {
+                                    <option value="@i">@i ticket@(i > 1 ? "s" : "")</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="alert alert-success mb-4">
+                            <div class="d-flex justify-content-between">
+                                <span class="h5 mb-0">Total:</span>
+                                <span class="h4 mb-0" id="totalPrice">$@evt.TicketPrice.ToString("0.00")</span>
+                            </div>
+                        </div>
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                @Html.ValidationSummary()
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Complete Purchase
+                            </button>
+                            <a asp-controller="Events" asp-action="Index" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateTotal(pricePerTicket) {
+        const quantity = document.getElementById('quantity').value;
+        const total = (quantity * pricePerTicket).toFixed(2);
+        document.getElementById('totalPrice').textContent = '$' + total;
+    }
+</script>

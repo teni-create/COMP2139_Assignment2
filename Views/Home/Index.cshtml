@@ -1,0 +1,309 @@
+﻿@model IEnumerable<Assignment1.Models.Event>
+
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="container text-center text-white py-5">
+        <h1 class="display-3 fw-bold mb-3">Welcome to EventTix</h1>
+        <p class="lead mb-4">Discover amazing virtual events and book your spot today</p>
+        
+        <!-- Search Box in Hero -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-8 col-md-10">
+                <div class="input-group input-group-lg shadow-lg">
+                    <span class="input-group-text bg-white border-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control border-0" 
+                           id="searchInput" 
+                           placeholder="Search for events, categories, or keywords..."
+                           autocomplete="off">
+                    <button class="btn btn-light border-0" type="button" id="clearSearch" style="display: none;">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+                <small class="d-block mt-2 text-white-50">
+                    <i class="bi bi-lightbulb"></i> Try: concerts, workshops, sports, or festivals
+                </small>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+            <a href="#events-section" class="btn btn-light btn-lg px-5">
+                <i class="bi bi-calendar-event"></i> Browse Events
+            </a>
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-light btn-lg px-5">
+                    <i class="bi bi-grid"></i> My Dashboard
+                </a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-light">
+                    <i class="bi bi-box-arrow-in-right"></i> Log In
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container my-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="feature-card p-4">
+                <i class="bi bi-lightning-charge-fill text-primary mb-3" style="font-size: 3.5rem;"></i>
+                <h4>Quick & Easy</h4>
+                <p class="text-muted">Book your tickets in just a few clicks</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card p-4">
+                <i class="bi bi-calendar-check text-success mb-3" style="font-size: 3.5rem;"></i>
+                <h4>Diverse Events</h4>
+                <p class="text-muted">Webinars, concerts, workshops and more</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card p-4">
+                <i class="bi bi-shield-check text-info mb-3" style="font-size: 3.5rem;"></i>
+                <h4>Safe & Secure</h4>
+                <p class="text-muted">Your information is always protected</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Events Section -->
+<div class="container my-5" id="events-section">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-2">Upcoming Events</h2>
+        <p class="text-muted lead">Find the perfect event for you</p>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="text-center my-5" style="display: none;">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Searching events...</p>
+    </div>
+
+    <!-- Events Container -->
+    <div id="eventsContainer">
+        @if (Model != null && Model.Any())
+        {
+            <partial name="_EventPartial" model="Model" />
+        }
+        else
+        {
+            <div class="alert alert-info text-center" role="alert">
+                <i class="bi bi-calendar-x fs-1 d-block mb-3"></i>
+                <h4>No Events Available Yet</h4>
+                <p class="mb-0">Check back soon for exciting new events!</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="cta-section py-5 my-5">
+    <div class="container text-center text-white">
+        <h2 class="mb-3">Ready to join the fun?</h2>
+        <p class="lead mb-4">Thousands of people are already attending amazing virtual events</p>
+        <a asp-controller="Events" asp-action="Index" class="btn btn-light btn-lg">
+            Get Started <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Quick Buy Modal -->
+<div class="modal fade" id="ticketModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ticketModalTitle">Buy Tickets</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Price:</strong> $<span id="modalPrice">0.00</span> per ticket</p>
+                <p><strong>Available:</strong> <span id="modalAvailable">0</span> tickets</p>
+                
+                <div class="mb-3">
+                    <label for="modalQuantity" class="form-label">Quantity:</label>
+                    <input type="number" id="modalQuantity" class="form-control" value="1" min="1">
+                </div>
+                
+                <div id="lowStockWarning" class="alert alert-warning d-none">
+                    <i class="bi bi-exclamation-triangle"></i> <span id="warningText"></span>
+                </div>
+                
+                <input type="hidden" id="modalEventId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="addToCartAjax()">
+                    <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back to Top Button -->
+<button id="backToTop" class="btn btn-primary rounded-circle shadow" 
+        style="display: none; position: fixed; bottom: 20px; right: 20px; z-index: 1000; width: 50px; height: 50px;">
+    <i class="bi bi-arrow-up"></i>
+</button>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            let searchTimeout;
+
+            // Live search
+            $('#searchInput').on('keyup', function() {
+                clearTimeout(searchTimeout);
+                let searchTerm = $(this).val().trim();
+
+                if (searchTerm.length > 0) {
+                    $('#clearSearch').show();
+                } else {
+                    $('#clearSearch').hide();
+                }
+
+                searchTimeout = setTimeout(function() {
+                    performSearch(searchTerm);
+                }, 500);
+            });
+
+            // Clear search
+            $('#clearSearch').on('click', function() {
+                $('#searchInput').val('');
+                $('#clearSearch').hide();
+                performSearch('');
+            });
+
+            function performSearch(searchTerm) {
+                $.ajax({
+                    url: '@Url.Action("SearchEvents", "Home")',
+                    type: 'GET',
+                    data: { searchTerm: searchTerm },
+                    beforeSend: function() {
+                        $('#eventsContainer').fadeOut(200);
+                        $('#loadingSpinner').show();
+                    },
+                    success: function(result) {
+                        $('#loadingSpinner').hide();
+                        $('#eventsContainer').html(result).fadeIn(300);
+                    },
+                    error: function() {
+                        $('#loadingSpinner').hide();
+                        $('#eventsContainer').html('<div class="alert alert-danger">Error loading events</div>').fadeIn(300);
+                    }
+                });
+            }
+
+            // Back to top button
+            $(window).scroll(function() {
+                if ($(this).scrollTop() > 300) {
+                    $('#backToTop').fadeIn();
+                } else {
+                    $('#backToTop').fadeOut();
+                }
+            });
+
+            $('#backToTop').on('click', function() {
+                $('html, body').animate({ scrollTop: 0 }, 600);
+                return false;
+            });
+        });
+
+        // Show ticket modal
+        function showTicketModal(eventId, title, price, available) {
+            $('#modalEventId').val(eventId);
+            $('#ticketModalTitle').text(title);
+            $('#modalPrice').text(price.toFixed(2));
+            $('#modalAvailable').text(available);
+            $('#modalQuantity').attr('max', available).val(1);
+            $('#lowStockWarning').addClass('d-none');
+            
+            var modal = new bootstrap.Modal(document.getElementById('ticketModal'));
+            modal.show();
+        }
+
+        // AJAX Add to Cart
+        function addToCartAjax() {
+            const eventId = $('#modalEventId').val();
+            const quantity = parseInt($('#modalQuantity').val());
+
+            $.ajax({
+                url: '@Url.Action("AddToCartAjax", "Cart")',
+                type: 'POST',
+                data: { eventId: eventId, quantity: quantity },
+                success: function(response) {
+                    if (response.success) {
+                        // UPDATE BADGE
+                        var badge = $('#cartBadge');
+                        badge.text(response.cartCount);
+                        badge.show();
+
+                        if (response.showWarning) {
+                            $('#warningText').text('Only ' + response.ticketsLeft + ' tickets left!');
+                            $('#lowStockWarning').removeClass('d-none');
+                        }
+
+                        setTimeout(function() {
+                            bootstrap.Modal.getInstance(document.getElementById('ticketModal')).hide();
+                            alert(response.message);
+                        }, 500);
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred. Please try again.');
+                }
+            });
+        }
+    </script>
+
+    <style>
+        .hero-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-top: -1rem;
+        }
+        
+        .feature-card {
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+            background: #f8f9fa;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+        }
+
+        #backToTop {
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        #backToTop:hover {
+            transform: translateY(-3px);
+        }
+    </style>
+}

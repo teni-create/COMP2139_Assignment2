@@ -1,0 +1,149 @@
+@model List<Purchase>
+
+@{
+    ViewData["Title"] = "Order Confirmed!";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <!-- Success Message -->
+            <div class="text-center mb-5">
+                <div class="success-icon mb-4">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 6rem;"></i>
+                </div>
+                <h1 class="display-4 mb-3">🎉 You're all set!</h1>
+                <p class="lead text-muted">Your tickets have been confirmed</p>
+            </div>
+
+            <!-- Order Details -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0">
+                            <i class="bi bi-ticket-perforated-fill text-primary"></i> 
+                            Your Tickets (@Model.Sum(p => p.Quantity) total)
+                        </h4>
+                        <span class="badge bg-success px-3 py-2">Confirmed ✓</span>
+                    </div>
+                    
+                    @foreach (var purchase in Model)
+                    {
+                        <div class="mb-4 pb-4 @(purchase != Model.Last() ? "border-bottom" : "")">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5 class="mb-2">@purchase.Event.Title</h5>
+                                    <p class="mb-1">
+                                        <span class="badge bg-primary">@purchase.Event.Category?.Name</span>
+                                    </p>
+                                    <p class="text-muted small mb-1">
+                                        <i class="bi bi-calendar3"></i> 
+                                        @purchase.Event.DateTime.ToLocalTime().ToString("MMMM dd, yyyy")
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-clock"></i> 
+                                        @purchase.Event.DateTime.ToLocalTime().ToString("h:mm tt")
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <p class="mb-1">
+                                        <strong>@purchase.Quantity</strong> ticket@(purchase.Quantity > 1 ? "s" : "")
+                                    </p>
+                                    <p class="h5 text-success mb-0">
+                                        $@purchase.TotalCost.ToString("0.00")
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="bg-light p-3 rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 mb-0">Total Paid:</span>
+                            <span class="h3 text-success mb-0 fw-bold">
+                                $@Model.Sum(p => p.TotalCost).ToString("0.00")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guest Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">
+                        <i class="bi bi-person-circle text-primary"></i> 
+                        Guest Information
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted d-block">Name</small>
+                            <strong>@Model.First().GuestName</strong>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted d-block">Email</small>
+                            <strong>@Model.First().GuestEmail</strong>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="bi bi-envelope-check"></i> 
+                        Confirmation emails have been sent to <strong>@Model.First().GuestEmail</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+                <a asp-controller="Events" asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-calendar-event"></i> Discover More Events
+                </a>
+                <a asp-controller="Purchases" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-receipt"></i> View All My Tickets
+                </a>
+                <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-printer"></i> Print Confirmation
+                </button>
+            </div>
+
+            <!-- Order References -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    Order IDs: @string.Join(", ", Model.Select(p => $"#{p.Id}")) · 
+                    Purchased on @Model.First().PurchaseDate.ToLocalTime().ToString("MMM dd, yyyy")
+                </small>
+            </div>
+            
+            
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-icon i {
+        animation: scaleIn 0.5s ease-out;
+    }
+
+    @@keyframes scaleIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @@media print {
+        .btn, nav, footer {
+            display: none !important;
+        }
+    }
+</style>

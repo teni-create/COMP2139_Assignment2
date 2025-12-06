@@ -1,0 +1,129 @@
+@model Cart
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <h1 class="display-6 mb-4">
+        <i class="bi bi-cart3"></i> Your Shopping Cart
+    </h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Items.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <h5 class="mb-2">@item.EventTitle</h5>
+                                    <p class="text-muted small mb-1">
+                                        <span class="badge bg-primary">@item.CategoryName</span>
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-calendar3"></i> 
+                                        @item.EventDateTime.ToLocalTime().ToString("MMM dd, yyyy - h:mm tt")
+                                    </p>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label class="small text-muted">Quantity</label>
+                                    <form asp-action="UpdateQuantity" method="post" class="d-inline">
+                                        <input type="hidden" name="eventId" value="@item.EventId" />
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" name="quantity" value="@item.Quantity" 
+                                                   min="1" max="@item.AvailableTickets" 
+                                                   class="form-control" style="max-width: 70px;" />
+                                            <button type="submit" class="btn btn-outline-secondary">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </div>
+                                    </form>
+                                    <small class="text-muted">$@item.TicketPrice.ToString("0.00") each</small>
+                                </div>
+                                
+                                <div class="col-md-2 text-end">
+                                    <p class="h5 text-success mb-0">
+                                        $@item.Subtotal.ToString("0.00")
+                                    </p>
+                                </div>
+                                
+                                <div class="col-md-1 text-end">
+                                    <a asp-action="RemoveFromCart" asp-route-eventId="@item.EventId" 
+                                       class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('Remove this item from cart?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Order Summary</h5>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Tickets:</span>
+                            <strong>@Model.TotalTickets</strong>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Items:</span>
+                            <strong>@Model.Items.Count</strong>
+                        </div>
+                        
+                        <hr />
+                        
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="h5">Total:</span>
+                            <span class="h4 text-success">$@Model.TotalCost.ToString("0.00")</span>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Purchases" asp-action="Checkout" 
+                               class="btn btn-success btn-lg">
+                                <i class="bi bi-credit-card"></i> Proceed to Checkout
+                            </a>
+                            <a asp-controller="Events" asp-action="Index" 
+                               class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-left"></i> Continue Shopping
+                            </a>
+                            <a asp-action="ClearCart" class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Clear entire cart?')">
+                                Clear Cart
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+            <h3 class="mt-4 mb-2">Your cart is empty</h3>
+            <p class="text-muted mb-4">Start adding some amazing events to your cart!</p>
+            <a asp-controller="Events" asp-action="Index" class="btn btn-primary btn-lg">
+                <i class="bi bi-calendar-event"></i> Browse Events
+            </a>
+        </div>
+    }
+</div>
