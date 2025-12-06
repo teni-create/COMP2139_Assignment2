@@ -27,9 +27,13 @@ builder.Services.AddSession(options =>
 // -----------------------------------------
 // Database
 // -----------------------------------------
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Get connection string - check Azure environment variable first, then appsettings
+var connectionString = Environment.GetEnvironmentVariable("CUSTOMCONNSTR_DefaultConnection") 
+                       ?? Environment.GetEnvironmentVariable("POSTGRESQLCONNSTR_DefaultConnection")
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(connectionString));
 // -----------------------------------------
 // Identity (DO NOT ADD DefaultIdentity)
 // -----------------------------------------
