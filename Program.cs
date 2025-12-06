@@ -63,7 +63,12 @@ builder.Services.AddRazorPages();
 // Build App
 // -----------------------------------------
 var app = builder.Build();
-
+// Auto-migrate database on startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
 // -----------------------------------------
 // Pipeline
 // -----------------------------------------
