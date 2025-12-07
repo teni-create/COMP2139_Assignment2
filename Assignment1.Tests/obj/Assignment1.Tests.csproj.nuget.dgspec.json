@@ -1,25 +1,31 @@
 {
   "format": 1,
   "restore": {
-    "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.Tests/Assignment1.Tests.csproj": {}
+    "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.Tests\\Assignment1.Tests.csproj": {}
   },
   "projects": {
-    "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.csproj": {
+    "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.csproj",
+        "projectUniqueName": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.csproj",
         "projectName": "Assignment1",
-        "projectPath": "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.csproj",
-        "packagesPath": "/Users/teni/.nuget/packages/",
-        "outputPath": "/Users/teni/Documents/sem3/COMP2139_Assignment2/obj/",
+        "projectPath": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.csproj",
+        "packagesPath": "C:\\Users\\sayun\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/teni/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\sayun\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -38,7 +44,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "9.0.100"
       },
       "frameworks": {
         "net9.0": {
@@ -73,6 +79,10 @@
             "Microsoft.EntityFrameworkCore.Tools": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
               "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
+            "Microsoft.Extensions.Configuration.Json": {
               "target": "Package",
               "version": "[10.0.0, )"
             },
@@ -132,34 +142,40 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.101/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.Tests/Assignment1.Tests.csproj": {
+    "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.Tests\\Assignment1.Tests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.Tests/Assignment1.Tests.csproj",
+        "projectUniqueName": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.Tests\\Assignment1.Tests.csproj",
         "projectName": "Assignment1.Tests",
-        "projectPath": "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.Tests/Assignment1.Tests.csproj",
-        "packagesPath": "/Users/teni/.nuget/packages/",
-        "outputPath": "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.Tests/obj/",
+        "projectPath": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.Tests\\Assignment1.Tests.csproj",
+        "packagesPath": "C:\\Users\\sayun\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.Tests\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/teni/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\sayun\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
-              "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.csproj": {
-                "projectPath": "/Users/teni/Documents/sem3/COMP2139_Assignment2/Assignment1.csproj"
+              "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.csproj": {
+                "projectPath": "C:\\Users\\sayun\\RiderProjects\\COMP2139_Assignment2C\\Assignment1.csproj"
               }
             }
           }
@@ -174,7 +190,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "9.0.100"
       },
       "frameworks": {
         "net9.0": {
@@ -183,6 +199,10 @@
             "Microsoft.EntityFrameworkCore.InMemory": {
               "target": "Package",
               "version": "[9.0.0, )"
+            },
+            "Microsoft.Extensions.Configuration.Json": {
+              "target": "Package",
+              "version": "[10.0.0, )"
             },
             "Microsoft.Extensions.Logging.Abstractions": {
               "target": "Package",
@@ -223,7 +243,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.101/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

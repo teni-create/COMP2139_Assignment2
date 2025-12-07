@@ -13,5 +13,6 @@ namespace Assignment1.Models
 
         [MaxLength(255)]
         public string? ProfilePicturePath { get; set; }
+        
     }
 }
